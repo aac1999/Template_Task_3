@@ -1,0 +1,21 @@
+1. Hur fungerar stacken och heapen? Förklara gärna med exempel eller skiss på dess
+grundläggande funktion
+
+Svar: Stacken och heapen är två delar av minnet som används när ett program körs. Stacken fungerar ungefär som 
+en hög med lådor där man måste ta bort den översta för att komma åt den under. Den håller bl.a 
+reda på vilka metoder som körs och tar automatiskt bort information när en metod är färdig. Heapen 
+fungerar mer som en hög med saker där allt går att komma åt direkt. Där lagras bland annat objekt som 
+skapas från klasser. När objekt inte längre används kan Garbage Collector rensa bort dem och frigöra minnet.
+
+2. Vad är Value Types respektive Reference Types och vad skiljer dem åt?
+
+Svar: Value Types kopierar själva värdet, så ändringar i kopian påverkar inte originalet. Exempel är int 
+och struct. Reference Types kopierar istället en referens till ett objekt. Det betyder att flera variabler 
+kan peka på samma objekt och att ändringar påverkar båda. Exempel är class och List.
+
+3. Följande metoder (se bild nedan) genererar olika svar. Den första returnerar 3, den
+andra returnerar 4, varför?
+
+Svar: Första metoden använder int. När y = x får y en egen kopia av värdet 3. När y ändras till 4 ändras 
+inte x. Därför blir svaret 3. Andra metoden använder MyInt som är en Reference Type. Då pekar både x och 
+y på samma objekt. När värdet ändras till 4 via y ändras det även för x. Därför blir svaret 4.

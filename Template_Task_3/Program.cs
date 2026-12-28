@@ -153,12 +153,17 @@ internal class Program
 
     static void SeedProducts()
     {
-        // Exempel på hur du lägger till en produkt i dictionaryn:
-        // products["KAFFE"] = new Product("KAFFE", "Kaffe", 15.00m, 50);
-        //
-        // TODO:
-        // Lägg till minst 10 produkter i products-dictionaryn.
-        // Välj egna koder, namn, priser och lagersaldon.
+
+        products["KAF"] = new Product("KAF", "Kaffe", 15.00m, 50);
+        products["TE"] = new Product("TE", "Te", 12.00m, 40);
+        products["BUL"] = new Product("BUL", "Bulle", 18.00m, 30);
+        products["MCK"] = new Product("MCK", "Mjölk", 35.00m, 20);
+        products["BRO"] = new Product("BRO", "Bröd", 25.00m, 25);
+        products["OST"] = new Product("OST", "Ost", 45.00m, 15);
+        products["SMO"] = new Product("SMO", "Smör", 32.00m, 18);
+        products["JUS"] = new Product("JUS", "Juice", 22.00m, 35);
+        products["CHO"] = new Product("CHO", "Choklad", 20.00m, 40);
+        products["BAN"] = new Product("BAN", "Banan", 5.00m, 100);
 
 
     }
@@ -167,69 +172,109 @@ internal class Program
     {
         Console.WriteLine("=== Produkter ===");
 
-        // TODO:
-        // Loopa igenom dictionaryn products.
-        // Skriv ut varje produkt.
-        // Räkna även ut totalt lagervärde.
-        // Lagervärde för en produkt:
-        // product.Price * product.Stock
-
 
         // Fråga:
         // Varför passar Dictionary bra för ett produktregister?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+        //Svar:  Dictionary passar bra för ett produktregister eftersom vi snabbt kan hitta en produkt med hjälp av dess kod. Varje produktkod är unik och fungerar som en nyckel.
+
+        Console.WriteLine("=== Produkter ===");
+
+        decimal totalValue = 0;
+
+        foreach (Product product in products.Values)
+        {
+            Console.WriteLine(product);
+            totalValue += product.Price * product.Stock;
+        }
+
+        Console.WriteLine();
+        Console.WriteLine($"Totalt lagervärde: {totalValue:C}");
     }
 
     static void FindProduct()
     {
         Console.Write("Ange produktkod: ");
-        
 
-        // TODO:
-        // Hämta produktens code
-        // Gör koden till stora bokstäver med .ToUpper()
-        // Slå upp produkten med TryGetValue
-        // Om produkten finns, skriv ut den.
-        // Om produkten saknas, skriv ett felmeddelande.
 
-        Console.WriteLine("TODO: Implementera FindProduct.");
+        string code = ReadLine.ToUpper();
+
+        if (products.TryGetValue(code, out Product product))
+        {
+            Console.WriteLine("Produkten hittades:");
+            Console.WriteLine(product);
+        }
+        else
+        {
+            Console.WriteLine("Produkten finns inte.");
+        }
 
         // Fråga:
         // Varför är TryGetValue bättre än att skriva products[code] direkt?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+
+        // Svar:TryGetValue är bättre än products[code] eftersom metoden kontrollerar om nyckeln finns om produkten saknas får vi inget KeyNotFoundException.
+
     }
 
     static void AddProduct()
     {
-        Console.WriteLine("TODO: Implementera AddProduct.");
-      
-        // TODO:
-        // Läs in produktkod.
-        // Gör produktkoden till stora bokstäver med .ToUpper().
-        // Kontrollera om koden redan finns i products — skriv felmeddelande om den gör det.
-        // Läs in namn.
-        // Läs in pris (använd InputHelpers.ReadDecimal).
-        // Läs in lagersaldo (använd InputHelpers.ReadInt).
-        // Skapa ett Product-objekt.
-        // Lägg till produkten i products-dictionaryn.
-        // Lägg till ett loggmeddelande i logMessages.
+
+        Console.Write("Ange produktkod: ");
+        string code = ReadLine.ToUpper();
+
+        if (products.ContainsKey(code))
+        {
+            Console.WriteLine("Produktkoden finns redan.");
+            return;
+        }
+
+        Console.Write("Ange produktnamn: ");
+        string name = ReadLine;
+
+        decimal price = InputHelpers.ReadDecimal("Ange pris: ");
+        int stock = InputHelpers.ReadInt("Ange lagersaldo: ");
+
+        Product product = new Product(code, name, price, stock);
+
+        products.Add(code, product);
+
+        logMessages.Add($"Produkten {name} ({code}) lades till.");
+
+        Console.WriteLine("Produkten har lagts till.");
 
         // Fråga:
         // Vad är nyckeln och vad är värdet i products?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+        // Svar:
+        // Nyckeln i Dictionary är produktkoden (string).
+        // Värdet är själva Product-objektet.
+
     }
 
     static void ChangeStock()
     {
-        Console.WriteLine("TODO: Implementera ChangeStock.");
-        // TODO:
-        // Läs in produktkod.
-        // Slå upp produkten med TryGetValue.
-        // Läs in nytt lagersaldo från användaren.
-        // Validera
-        // Ändra produktens Stock. Validera även i product
-        // 
-        // Logga ändringen.
+
+        Console.Write("Ange produktkod: ");
+        string code = ReadLine.ToUpper();
+
+        if (!products.TryGetValue(code, out Product product))
+        {
+            Console.WriteLine("Produkten finns inte.");
+            return;
+        }
+
+        Console.Write("Ange nytt lagersaldo: ");
+
+        if (!int.TryParse(ReadLine, out int newStock) || newStock < 0)
+        {
+            Console.WriteLine("Ogiltigt lagersaldo.");
+            return;
+        }
+
+        product.Stock = newStock;
+
+        logMessages.Add(
+            $"Lagersaldot för {product.Name} ändrades till {newStock}.");
+
+        Console.WriteLine("Lagersaldot har ändrats.");
 
     }
 
@@ -259,18 +304,29 @@ internal class Program
 
     static decimal GetPriceBetter(string code)
     {
-        // TODO:
-        // Skriv om GetPriceBad med en lokal Dictionary istället för if/else.
-        // Samma fyra produkter och priser som i GetPriceBad ska finnas.
-        // Använd TryGetValue för att slå upp priset.
-        // Returnera priset om koden finns, annars -1.
-        //
-        // Jämför sedan de två metoderna — vad händer om du behöver lägga till
-        // en femte produkt? Vilken metod är enklare att utöka?
+
+        Dictionary<string, decimal> prices =
+       new Dictionary<string, decimal>()
+       {
+            { "KAF", 15m },
+            { "TE", 12m },
+            { "BUL", 18m },
+            { "MCK", 35m }
+       };
+
+        if (prices.TryGetValue(code, out decimal price))
+        {
+            Console.WriteLine($"Priset är {price:C}");
+            return price;
+        }
+
+        Console.WriteLine("Produkten hittades inte.");
 
         // Fråga:
         // Varför är Dictionary-lösningen bättre än många if/else-satser?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+        // Svar:
+        // Dictionary är bättre eftersom vi enkelt kan lägga till
+        // fler produkter utan att behöva skriva fler if/else-satser.
 
         return -1;
     }
@@ -285,53 +341,70 @@ internal class Program
 
     static void AddCustomerToQueue()
     {
-        Console.WriteLine("TODO: Implementera AddCustomerToQueue.");
-        
-        // TODO:
-        // Läs in kundens namn (använd InputHelpers.ReadString).
-        // Skapa ett Customer-objekt med namnet.
-        // Lägg kunden i customerQueue med Enqueue.
-        // Skriv ut att kunden lagts till och vilken plats i kön de har.
-        // Lägg till ett loggmeddelande i logMessages.
+        string name = InputHelpers.ReadString("Ange kundens namn: ");
+
+        Customer customer = new Customer(name);
+
+        customerQueue.Enqueue(customer);
+
+        Console.WriteLine($"{name} har lagts till i kön.");
+        Console.WriteLine($"Kundens plats i kön: {customerQueue.Count}"); //kanske ta bort.
+
+        logMessages.Add($"{name} lades till i kundkön.");
+
 
         // Fråga:
         // Vad betyder FIFO?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+        //Svar:
+        // FIFO betyder First In, First Out.
+        // Den första kunden som ställer sig i kön
+        // är den första som blir betjänad.
     }
 
     static void ServeNextCustomer()
     {
-        Console.WriteLine("TODO: Implementera ServeNextCustomer.");
-        
-        // TODO:
-        // Kontrollera om customerQueue är tom — skriv meddelande om den är det.
-        // Om den inte är tom:
-        // Använd Dequeue för att ta bort och hämta den första kunden.
-        // Skriv ut vilken kund som blev betjänad.
-        // Lägg till ett loggmeddelande i logMessages.
+
+        if (customerQueue.Count == 0)
+        {
+            Console.WriteLine("Kundkön är tom.");
+            return;
+        }
+
+        Customer customer = customerQueue.Dequeue();
+
+        Console.WriteLine($"{customer.Name} har blivit betjänad.");
+
+        logMessages.Add($"{customer.Name} blev betjänad.");
+
 
         // Fråga:
         // Varför passar Queue bättre än Stack för en kundkö?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+
+        // Svar:
+        // Queue passar bättre än Stack eftersom kunderna
+        // ska betjänas i den ordning de kom.
+        // Stack använder LIFO, vilket skulle innebära
+        // att den senaste kunden betjänas först.
     }
 
     static void PrintCustomerQueue()
     {
         Console.WriteLine("=== Kundkö ===");
 
-        // TODO:
-        // Om customerQueue är tom, skriv att kön är tom.
-        // Annars: loopa igenom customerQueue med en räknare.
-        // Skriv ut platsnummer, namn och tidsstämpel för varje kund.
-        //
-        // Exempel:
-        // 1. Kalle (2026-05-26 10:01)
-        // 2. Greta (2026-05-26 10:02)
-        // 3. Stina (2026-05-26 10:03)
-        //
-        // Tips: foreach fungerar på Queue utan att ta bort elementen.
+        if (customerQueue.Count == 0)
+        {
+            Console.WriteLine("Kundkön är tom.");
+            return;
+        }
 
-        Console.WriteLine("TODO: Implementera PrintCustomerQueue.");
+        int position = 1;
+
+        foreach (Customer customer in customerQueue)
+        {
+            Console.WriteLine($"{position}. {customer}");
+            position++;
+        }
+
     }
 
     #endregion
@@ -344,53 +417,103 @@ internal class Program
 
     static void SellProduct()
     {
-        // TODO:
-        // Kontrollera om customerQueue är tom — skriv meddelande om den är det.
-        // Använd Peek för att se vilken kund som står först (utan att ta bort dem).
-        // Läs in produktkod.
-        // Slå upp produkten med TryGetValue.
-        // Kontrollera att produkten finns i lager (Stock > 0).
-        // Minska produktens Stock med 1.
-        // Skapa ett Sale-objekt med produktinfo och kundens namn.
-        // Lägg Sale-objektet på saleHistory med Push.
-        // Lägg till ett loggmeddelande i logMessages.
-        //
-        // Extra:
-        // Bestäm om kunden ska tas bort från kön efter köp eller inte.
-        // Motivera ditt val i kommentar.
 
-        Console.WriteLine("TODO: Implementera SellProduct.");
+        if (customerQueue.Count == 0)
+        {
+            Console.WriteLine("Det finns inga kunder i kön.");
+            return;
+        }
 
-        // Fråga:
-        // Varför sparar vi försäljningar i en Stack?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+        Customer customer = customerQueue.Peek();
+
+        Console.Write("Ange produktkod: ");
+        string code = ReadLine.ToUpper();
+
+        if (!products.TryGetValue(code, out Product? product))
+        {
+            Console.WriteLine("Produkten hittades inte.");
+            return;
+        }
+
+        if (product.Stock <= 0)
+        {
+            Console.WriteLine("Produkten finns inte i lager.");
+            return;
+        }
+
+        product.Stock--;
+
+        Sale sale = new Sale(
+            product.Code,
+            product.Name,
+            product.Price,
+            customer.Name
+        );
+
+        saleHistory.Push(sale);
+
+        logMessages.Add(sale.ToString());
+
+        Console.WriteLine($"Försäljningen genomfördes: {sale}");
+
+        customerQueue.Dequeue();
+
+    // Fråga:
+    // Varför sparar vi försäljningar i en Stack?
+   
+    // Svar: Stack används eftersom den följer LIFO.
+    // Det innebär att den senast sparade försäljningen
+    // är den första som kan ångras.
     }
 
     static void UndoLastSale()
     {
-        Console.WriteLine("TODO: Implementera UndoLastSale.");
+        if (saleHistory.Count == 0)
+        {
+            Console.WriteLine("Det finns inga försäljningar att ångra.");
+            return;
+        }
 
-        // TODO:
-        // Kontrollera om saleHistory är tom — skriv meddelande om den är det.
-        // Om den inte är tom:
-        // Använd Pop för att hämta och ta bort senaste försäljningen.
-        // Slå upp produkten i products med försäljningens ProductCode.
-        // Öka produktens Stock med 1.
-        // Logga vad som ångrades i logMessages.
+        Sale sale = saleHistory.Pop();
+
+        if (products.TryGetValue(sale.ProductCode, out Product? product))
+        {
+            product.Stock++;
+
+            logMessages.Add($"Försäljningen ångrades: {sale}");
+
+            Console.WriteLine($"Försäljningen har ångrats: {sale}");
+        }
 
         // Fråga:
         // Vad betyder LIFO?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+
+        // Svar: LIFO betyder Last In, First Out.
+        // Det senast tillagda elementet är det första som tas bort.
     }
 
     static void ReverseTextLab()
     {
         Console.WriteLine("=== Stack-labb: vänd text ===");
-        Console.WriteLine("TODO: Implementera ReverseTextLab.");
+        Console.Write("Skriv en text: ");
+        string text = ReadLine;
 
-        // TODO:
-        // Läs in en text från användaren.
-        // Skriv ut texten bakofram använd en lämplig collektion.
+        Stack<char> characters = new Stack<char>();
+
+        foreach (char character in text)
+        {
+            characters.Push(character);
+        }
+
+        Console.Write("Text baklänges: ");
+
+        while (characters.Count > 0)
+        {
+            Console.Write(characters.Pop());
+        }
+
+        Console.WriteLine();
+
     }
 
     #endregion
@@ -405,15 +528,25 @@ internal class Program
     {
         Console.WriteLine("=== Logg ===");
 
-        // TODO:
-        // Om logMessages är tom, skriv "Inga loggmeddelanden finns."
-        // Annars: loopa igenom logMessages och skriv ut varje meddelande.
 
-        Console.WriteLine("TODO: Implementera PrintLog.");
-
+        if (logMessages.Count == 0)
+        {
+            Console.WriteLine("Inga loggmeddelanden finns.");
+        }
+        else
+        {
+            foreach (string message in logMessages)
+            {
+                Console.WriteLine(message);
+            }
+        }
         // Fråga:
         // Varför passar List bra för loggmeddelanden?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+
+        // Svar: List passar bra för loggmeddelanden eftersom
+        // den kan lagra flera meddelanden i ordning.
+        // Det är enkelt att lägga till nya meddelanden med Add()
+        // och gå igenom alla meddelanden med foreach.
     }
 
     static void ListLab()
@@ -442,25 +575,36 @@ internal class Program
         shoppingList.Remove("Smör");
         PrintListInfo(shoppingList, "Efter Remove");
 
-        // TODO:
-        // Lägg till minst 4 egna varor med en loop.
-        // Skriv ut hela listan.
+
+        for (int i = 0; i < 4; i++)
+        {
+            Console.Write($"Ange vara {i + 1}: ");
+            string item = ReadLine;
+            shoppingList.Add(item);
+        }
+
+        Console.WriteLine("=== Inköpslista ===");
+
+        foreach (string item in shoppingList)
+        {
+            Console.WriteLine(item);
+        }
 
         // Fråga 1:
         // Vad betyder Count?
-        Console.WriteLine("Svar 1: TODO - skriv ditt svar här");
+        // Svar 1: Count visar antalet element i listan.
 
         // Fråga 2:
         // Vad betyder Capacity?
-        Console.WriteLine("Svar 2: TODO - skriv ditt svar här");
+        //Svar 2: Capacity visar listans nuvarande kapacitet.
 
         // Fråga 3:
         // Varför ökar inte Capacity med exakt 1 varje gång?
-        Console.WriteLine("Svar 3: TODO - skriv ditt svar här");
+       // Svar 3: Capacity ökar i större steg för att göra listan effektivare.
 
         // Fråga 4:
         // Minskar Capacity automatiskt när element tas bort?
-        Console.WriteLine("Svar 4: TODO - skriv ditt svar här");
+        // Svar 4: Nej, Capacity minskar inte automatiskt när element tas bort.");
     }
 
     static void PrintListInfo(List<string> list, string message)
@@ -482,26 +626,29 @@ internal class Program
 
         string[] weekdays = ["Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag"];
 
-        // TODO:
-        // Skriv ut alla veckodagar med en for-loop.
-        // Tips: använd weekdays.Length för att veta hur många element det finns.
 
-        // TODO:
-        // Skriv ut alla veckodagar med foreach.
+        for (int i = 0; i < weekdays.Length; i++)
+        {
+            Console.WriteLine(weekdays[i]);
+        }
 
-        Console.WriteLine("TODO: Implementera utskrifter i ArrayLab.");
+
+        foreach (string day in weekdays)
+        {
+            Console.WriteLine(day);
+        }
 
         // Fråga 1:
         // När passar en array bättre än en List?
-        Console.WriteLine("Svar 1: TODO - skriv ditt svar här");
+        // Svar 1: En array passar när antalet element är bestämt.
 
         // Fråga 2:
         // Vad händer om du försöker skriva weekdays[5]?
-        Console.WriteLine("Svar 2: TODO - skriv ditt svar här");
+        // Svar 2: Det ger ett IndexOutOfRangeException eftersom index 5 inte finns.
 
         // Fråga 3:
         // Varför måste arrayens storlek anges från början?
-        Console.WriteLine("Svar 3: TODO - skriv ditt svar här");
+        // Svar 3: Arrayens storlek är fast och kan inte ändras automatiskt.
     }
 
     #endregion
@@ -519,7 +666,6 @@ internal class Program
         Console.WriteLine("Skriv en mening:");
         string text = ReadLine;
 
-        //ToDo: Skriv koden för CountWords
         Dictionary<string, int> wordCounts = CountWords(text);
 
         Console.WriteLine("Resultat:");
@@ -531,29 +677,41 @@ internal class Program
 
         // Fråga:
         // Varför passar Dictionary bra när vi ska räkna ord?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
+
+        // Svar: Dictionary passar bra eftersom varje ord kan användas
+        // som en nyckel och antalet gånger ordet förekommer som värde.
+        // Det gör det enkelt att hitta och uppdatera antalet för varje ord.
     }
 
     static Dictionary<string, int> CountWords(string text)
     {
         Dictionary<string, int> wordCounts = new Dictionary<string, int>();
 
-        // TODO:
-        // Dela upp text i ord med string.Split.
-        // Separera på: mellanslag (ett eller flera), punkt, !, ?, :, ;
-        // Tips: string[] words = text.Split(new char[] { ' ', '.', '!', '?', ':', ';' },
-        //                                   StringSplitOptions.RemoveEmptyEntries);
-        //
-        // Loopa igenom orden.
-        // Gör varje ord till gemener med .ToLower() så att "Hej" och "hej" räknas som samma.
-        // Om ordet redan finns i wordCounts → öka värdet med 1.
-        // Annars → lägg till ordet med värdet 1.
+        string[] words = text.Split(
+            new char[] { ' ', '.', '!', '?', ':', ';' },
+            StringSplitOptions.RemoveEmptyEntries
+        );
+
+        foreach (string word in words)
+        {
+            string lowerWord = word.ToLower();
+
+            if (wordCounts.ContainsKey(lowerWord))
+            {
+                wordCounts[lowerWord]++;
+            }
+            else
+            {
+                wordCounts.Add(lowerWord, 1);
+            }
+        }
+        return wordCounts;
 
         // Fråga:
         // Vad är nyckeln och vad är värdet i wordCounts?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
 
-        return wordCounts;
+        // Svar: Nyckeln är ordet och värdet är antalet gånger
+        // ordet förekommer i texten.
     }
 
     // ============================================================
@@ -576,7 +734,6 @@ internal class Program
         Console.WriteLine("Skriv en kodrad eller parentessträng:");
         string input = ReadLine;
 
-        //ToDo skriv koden för CheckParantheses
         bool isCorrect = CheckParentheses(input);
 
         if (isCorrect)
@@ -593,22 +750,45 @@ internal class Program
 
     static bool CheckParentheses(string text)
     {
-        // TODO:
-        // Använd en Stack<char> och en Dictionary<char, char>.
-        //
-        // Tips Dictionary:
-        // Låt dictionaryn mappa varje stängande parentes till sin matchande öppnare.
-        // Det gör matchningskontrollen till en enkel uppslagning istället för flera if-satser.
-        //
-        // Tips Stack:
-        // Stacken håller reda på vilka öppnare du sett men ännu inte stängt.
-        // Tänk på vad LIFO innebär här — varför är det precis rätt egenskap för det här problemet?
-        //
-        // Fråga:
-        // Varför är Dictionary + Stack bättre än bara Stack med if/else för matchningen?
-        Console.WriteLine("Svar: TODO - skriv ditt svar här");
 
-        return false;
+        Stack<char> brackets = new Stack<char>();
+
+        Dictionary<char, char> matchingBrackets = new Dictionary<char, char>
+    {
+        { ')', '(' },
+        { ']', '[' },
+        { '}', '{' }
+    };
+
+        foreach (char character in text)
+        {
+            if (character == '(' || character == '[' || character == '{')
+            {
+                brackets.Push(character);
+            }
+
+            else if (matchingBrackets.ContainsKey(character))
+            {
+                if (brackets.Count == 0)
+                {
+                    return false;
+                }
+
+                char lastBracket = brackets.Pop();
+
+                if (lastBracket != matchingBrackets[character])
+                {
+                    return false;
+                }
+            }
+        }
+
+        if (brackets.Count > 0)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     // ============================================================
@@ -662,31 +842,45 @@ internal class Program
 
         // Fråga 1:
         // Varför ändras inte number1 när number2 ändras?
-        Console.WriteLine("Svar 1: TODO - skriv ditt svar här");
+
+        // Svar 1: number1 ändras inte eftersom int är en value type.
+        // number2 får en egen kopia av värdet.
 
         // Fråga 2:
         // Varför ändras inte score1.Points när score2.Points ändras?
-        Console.WriteLine("Svar 2: TODO - skriv ditt svar här");
+
+        // Svar 2: score1.Points ändras inte eftersom struct är en value type.
+        // score2 får en egen kopia av hela structen.
 
         // Fråga 3:
         // Varför ändras product1.Stock när product2.Stock ändras?
-        Console.WriteLine("Svar 3: TODO - skriv ditt svar här");
+
+        // Svar 3: product1.Stock ändras eftersom båda variablerna
+        // refererar till samma Product-objekt.
 
         // Fråga 4:
         // Är Product en value type eller reference type?
-        Console.WriteLine("Svar 4: TODO - skriv ditt svar här");
+
+        // Svar 4: Product är en class och därmed en reference type.
+
 
         // Fråga 5:
         // Vad ligger på heapen i Product-exemplet?
-        Console.WriteLine("Svar 5: TODO - skriv ditt svar här");
+
+        // Svar 5: Själva Product-objektet ligger på heapen.
+
 
         // Fråga 6:
         // Vad innebär det att två variabler kan peka på samma objekt?
-        Console.WriteLine("Svar 6: TODO - skriv ditt svar här");
+
+        // Svar 6: Det betyder att flera variabler kan referera
+        // till samma objekt i minnet.
 
         // Fråga 7:
         // Vad är skillnaden mellan stacken i minnet och Stack<T> som datastruktur?
-        Console.WriteLine("Svar 7: TODO - skriv ditt svar här");
+
+        // Svar 7: Minnets stack används för att hantera metodanrop och lokala variabler.
+        // Stack<T> är däremot en datastruktur som följer LIFO.
     }
 
     #endregion
